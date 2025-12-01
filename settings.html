@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <link rel="stylesheet" href="script.js">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Cironi.NET <img src="logo.png" alt="logo"></h2>
+
+    <!-- Settings panel: paste where xohlasangiz -->
+<section class="settings-panel">
+  <div class="settings-card">
+    <h3>Account settings</h3>
+
+    <div class="setting-row avatar-row">
+      <div class="avatar-preview">
+        <img id="avatarPreview" src="avatar-placeholder.png" alt="avatar">
+      </div>
+      <div class="avatar-actions">
+        <label class="btn btn-outline">
+          Upload profile picture
+          <input id="avatarInput" type="file" accept="image/*" hidden>
+        </label>
+        <button id="removeAvatar" class="btn btn-ghost">Remove</button>
+        <div class="small">JPG/PNG, 2MB gacha</div>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <label>Username</label>
+      <div class="field-row">
+        <input id="username" type="text" placeholder="Your username">
+        <button class="btn btn-primary" id="saveUsername">Save</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <label>Login email</label>
+      <div class="field-row">
+        <input id="email" type="email" placeholder="you@example.com">
+        <button class="btn btn-primary" id="saveEmail">Save</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <label>Change password</label>
+      <div class="field-col">
+        <input id="currentPassword" type="password" placeholder="Current password">
+        <input id="newPassword" type="password" placeholder="New password">
+        <input id="confirmPassword" type="password" placeholder="Confirm new password">
+        <div class="field-actions">
+          <button class="btn btn-primary" id="savePassword">Change password</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <label>Account type</label>
+      <div class="account-toggle">
+        <button class="toggle-btn" data-value="public">Public</button>
+        <button class="toggle-btn" data-value="private">Private</button>
+        <input id="accountType" type="hidden" value="public">
+      </div>
+      <div class="small">Public: hamma ko'rishi mumkin • Private: faqat tasdiqlanganlar</div>
+    </div>
+
+    <div class="setting-row actions-row">
+      <button id="addAccount" class="btn btn-outline">Add account</button>
+      <button id="signOut" class="btn btn-danger">Sign out</button>
+    </div>
+  </div>
+
+  <style>
+    .settings-panel{ max-width:920px; margin:16px auto; padding:12px; box-sizing:border-box; }
+    .settings-card{ background:#fff; border-radius:12px; padding:18px; box-shadow:0 8px 30px rgba(8,15,30,0.06); }
+    .settings-card h3{ margin:0 0 12px; font-size:18px; color:#0b2a4a; }
+
+    .setting-row{ display:flex; flex-direction:column; gap:8px; margin:12px 0; }
+    .avatar-row{ flex-direction:row; align-items:center; gap:14px; }
+    .avatar-preview img{ width:74px; height:74px; border-radius:12px; object-fit:cover; border:1px solid #e6eef8; }
+    .avatar-actions .small{ font-size:12px; color:#6b7280; margin-top:6px; }
+
+    .field-row{ display:flex; gap:8px; align-items:center; }
+    .field-col{ display:flex; flex-direction:column; gap:8px; }
+    input[type="text"], input[type="email"], input[type="password"]{
+      padding:10px 12px; border:1px solid #e6eef8; border-radius:8px; font-size:14px; width:100%;
+      background:#fafbfd; box-sizing:border-box;
+    }
+
+    .btn{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; }
+    .btn-primary{ background:linear-gradient(90deg,#2563eb,#4f46e5); color:#fff; border:none; }
+    .btn-outline{ background:#fff; color:#0b2a4a; border:1px solid #d1e3ff; }
+    .btn-ghost{ background:transparent; color:#0b2a4a; border: none; }
+    .btn-danger{ background:#ef4444; color:#fff; border:none; }
+
+    .account-toggle{ display:inline-flex; gap:6px; margin-top:6px; }
+    .toggle-btn{ padding:8px 12px; border-radius:8px; background:#f1f5f9; border:1px solid #e2e8f0; cursor:pointer; font-weight:600; }
+    .toggle-btn.active{ background:linear-gradient(90deg,#e6f0ff,#fff); border-color:#3b82f6; box-shadow:0 6px 18px rgba(59,130,246,0.08); color:#0b3a6b; }
+
+    .actions-row{ display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+    .small{ font-size:12px; color:#6b7280; }
+
+    @media (max-width:720px){
+      .avatar-row{ flex-direction:column; align-items:flex-start; }
+      .field-row{ flex-direction:column; }
+      .actions-row{ flex-direction:column-reverse; align-items:stretch; }
+    }
+  </style>
+
+  <script>
+    (function(){
+      // avatar preview + remove
+      const avatarInput = document.getElementById('avatarInput');
+      const avatarPreview = document.getElementById('avatarPreview');
+      const removeBtn = document.getElementById('removeAvatar');
+      avatarInput.addEventListener('change', e=>{
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        avatarPreview.src = url;
+      });
+      removeBtn.addEventListener('click', ()=> {
+        avatarPreview.src = 'avatar-placeholder.png';
+        avatarInput.value = '';
+      });
+
+      // account type toggle
+      const toggles = document.querySelectorAll('.toggle-btn');
+      const accountType = document.getElementById('accountType');
+      toggles.forEach(t=>{
+        t.addEventListener('click', ()=>{
+          toggles.forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+          accountType.value = t.dataset.value;
+          // TODO: send to server via fetch()
+        });
+      });
+      // init active based on hidden input
+      toggles.forEach(t=>{ if(t.dataset.value === accountType.value) t.classList.add('active') });
+
+      // simple Save handlers (placeholder: replace with AJAX)
+      document.getElementById('saveUsername').addEventListener('click', ()=>{
+        alert('Username saqlandi: ' + document.getElementById('username').value);
+      });
+      document.getElementById('saveEmail').addEventListener('click', ()=>{
+        alert('Email saqlandi: ' + document.getElementById('email').value);
+      });
+      document.getElementById('savePassword').addEventListener('click', ()=>{
+        const a=document.getElementById('newPassword').value, b=document.getElementById('confirmPassword').value;
+        if(a!==b){ alert('New password va confirm mos emas'); return; }
+        alert('Parol o\'zgartirildi (frontend demo).');
+      });
+
+      document.getElementById('addAccount').addEventListener('click', ()=> {
+        // example redirect to sign-up or open modal
+        alert('Yangi hisob qo\'shish — backend yo\'lini sozlang.');
+      });
+      document.getElementById('signOut').addEventListener('click', ()=> {
+        if(confirm('Haqiqatdan hisobdan chiqmoqchimisiz?')) {
+          // TODO: call logout endpoint
+          alert('Siz chiqdingiz (demo).');
+        }
+      });
+    })();
+  </script>
+</section>
+
+    <div class="navbar">
+        <button class=" icons-navbar" onclick="home()"><ion-icon name="home-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="WatchVideo()"><ion-icon name="tv-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="chat()"><ion-icon name="chatbubble-ellipses-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="nofication()"><ion-icon name="mail-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="settings()"><ion-icon name="settings-sharp"></ion-icon></button>
+    </div>
+    <style>
+
+        body {
+        /* Navbar pastda joylashgandan keyin kontent uni yopib qo'ymasligi uchun pastki padding */
+        padding-bottom: 120px; /* kerak bo'lsa qiymatni o'zgartiring */
+        box-sizing: border-box;
+        margin: 0;
+
+    }
+    .navbar{
+        position: fixed;
+        bottom: 20px;               /* ekranning pastidan masofa */
+        left: 50%;
+        transform: translateX(-50%);/* markazlashtirish */
+        display: flex;
+        background-color: rgb(200, 200, 255);
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        max-width: calc(100% - 40px); /* kichik ekranlar uchun moslashuv */
+        justify-content: space-around;
+        z-index: 9999;             /* har doim yuqorida ko'rinsin */
+        touch-action: manipulation;
+    }
+    /* kichik ekranlar uchun tweak */
+    @media (max-width: 420px) {
+        .navbar{
+            width: auto;
+            padding: 8px 12px;
+            border-radius: 8px;
+            bottom: 12px;
+        }
+        img { width: 60px; height: 60px; }
+    }
+
+        h2{
+            color: blue;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+         img{
+            width: 80px;
+            height: 80px;
+            vertical-align: middle;
+        }
+        
+        .icons-navbar{
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+    </style>
+
+     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

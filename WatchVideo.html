@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchVideo</title>
+    <link rel="stylesheet" href="script.js">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Cironi.NET <img src="logo.png" alt="logo"></h2>
+
+
+     <!-- Video player + queue -->
+    <main class="watch-wrap">
+      <section class="video-player">
+        <div class="video-card">
+          <video id="mainVideo" controls playsinline poster="" src=""></video>
+          <div class="video-meta">
+            <div class="title" id="videoTitle">Title</div>
+            <div class="actions">
+              <button id="likeBtn" class="action like">👍 <span id="likeCount">0</span></button>
+              <button id="dislikeBtn" class="action dislike">👎 <span id="dislikeCount">0</span></button>
+              <button id="commentToggle" class="action">💬 <span id="commentCount">0</span></button>
+              <button id="shareBtn" class="action">🔗 Share</button>
+              <button id="nextBtn" class="action primary">Next ▶</button>
+            </div>
+          </div>
+
+          <div id="commentsPanel" class="comments hidden">
+            <div class="comments-list" id="commentsList"></div>
+            <form id="commentForm" class="comment-form">
+              <input id="commentInput" type="text" placeholder="Write a comment..." required>
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <aside class="video-queue" id="videoQueue">
+        <h4>Up next</h4>
+        <div id="queueList" class="queue-list"></div>
+      </aside>
+    </main>
+
+    <style>
+      :root{ --card:#fff; --muted:#6b7280; --accent:#3b82f6; }
+      .watch-wrap{ display:flex; gap:18px; max-width:1100px; margin:14px auto; padding:0 12px; box-sizing:border-box; align-items:flex-start; }
+      .video-player{ flex:1; min-width:0; }
+      .video-card{ background:var(--card); border-radius:12px; box-shadow:0 8px 30px rgba(10,20,40,0.06); overflow:hidden; padding:12px; }
+      video#mainVideo{ width:100%; height:auto; border-radius:8px; background:#000; display:block; }
+      .video-meta{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+      .video-meta .title{ font-weight:700; color:#0b2a4a; font-size:18px; }
+      .actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      .action{ background:#f3f4f6; border:0; padding:8px 10px; border-radius:8px; cursor:pointer; font-weight:600; display:inline-flex; gap:8px; align-items:center; }
+      .action.primary{ background:linear-gradient(90deg,var(--accent),#6d28d9); color:#fff; }
+      .action.like.active{ background:#e6f4ff; border:1px solid #2b8cff; }
+      .action.dislike.active{ background:#ffecec; border:1px solid #ef4444; }
+      .comments{ margin-top:12px; border-top:1px solid #eef2f7; padding-top:10px; }
+      .comments.hidden{ display:none; }
+      .comments-list{ max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding-right:6px; }
+      .comment-item{ background:#f8fafc; padding:8px 10px; border-radius:8px; color:var(--muted); font-size:14px; }
+      .comment-form{ display:flex; gap:8px; margin-top:8px; }
+      .comment-form input{ flex:1; padding:8px 10px; border-radius:8px; border:1px solid #e6eef8; }
+      .comment-form button{ padding:8px 12px; border-radius:8px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+
+      .video-queue{ width:300px; max-width:35%; min-width:220px; }
+      .video-queue h4{ margin:0 0 10px; color:#0b2a4a; font-weight:700; }
+      .queue-list{ display:flex; flex-direction:column; gap:10px; max-height:64vh; overflow:auto; }
+      .queue-item{ display:flex; gap:10px; align-items:center; background:#fff; border-radius:10px; padding:8px; box-shadow:0 6px 18px rgba(12,20,40,0.04); cursor:pointer; }
+      .queue-thumb{ width:95px; height:56px; background:#111; border-radius:6px; flex:0 0 95px; object-fit:cover; }
+      .queue-info{ flex:1; min-width:0; }
+      .queue-info .q-title{ font-weight:600; font-size:14px; color:#0b2a4a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .queue-info .q-meta{ font-size:12px; color:var(--muted); margin-top:4px; }
+
+      @media (max-width:900px){
+        .watch-wrap{ flex-direction:column-reverse; padding:0 10px; }
+        .video-queue{ width:100%; max-width:none; }
+      }
+    </style>
+
+    <script>
+      (function(){
+        // sample frontend-only queue; replace with server data
+        const videos = [
+          { id:'v1', src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', title:'Flower timelapse', likes:12, dislikes:1, comments:[] },
+          { id:'v2', src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/bee.mp4', title:'Bee in garden', likes:4, dislikes:0, comments:[] },
+          { id:'v3', src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/river.mp4', title:'Calm river', likes:2, dislikes:0, comments:[] }
+        ];
+
+        // state
+        let queue = videos.slice(); // shallow copy
+        const mainVideoEl = document.getElementById('mainVideo');
+        const titleEl = document.getElementById('videoTitle');
+        const likeBtn = document.getElementById('likeBtn');
+        const dislikeBtn = document.getElementById('dislikeBtn');
+        const likeCountEl = document.getElementById('likeCount');
+        const dislikeCountEl = document.getElementById('dislikeCount');
+        const commentToggle = document.getElementById('commentToggle');
+        const commentCountEl = document.getElementById('commentCount');
+        const commentsPanel = document.getElementById('commentsPanel');
+        const commentsList = document.getElementById('commentsList');
+        const commentForm = document.getElementById('commentForm');
+        const commentInput = document.getElementById('commentInput');
+        const shareBtn = document.getElementById('shareBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const queueList = document.getElementById('queueList');
+
+        function renderQueue(){
+          queueList.innerHTML = '';
+          for(let i=1;i<queue.length;i++){ // show upcoming (skip index 0 as it's current)
+            const v = queue[i];
+            const item = document.createElement('div');
+            item.className = 'queue-item';
+            item.innerHTML = `
+              <img class="queue-thumb" src="" alt="thumb">
+              <div class="queue-info">
+                <div class="q-title">${escapeHtml(v.title)}</div>
+                <div class="q-meta">${v.likes} 👍 • ${v.dislikes} 👎</div>
+              </div>
+            `;
+            item.addEventListener('click', ()=>{ // jump to this video (move it to front)
+              queue.splice(0,0, queue.splice(i,1)[0] );
+              loadCurrent();
+            });
+            queueList.appendChild(item);
+          }
+        }
+
+        function loadCurrent(){
+          if(queue.length === 0){
+            // nothing more
+            mainVideoEl.removeAttribute('src');
+            titleEl.textContent = 'No video';
+            likeCountEl.textContent = '0';
+            dislikeCountEl.textContent = '0';
+            commentCountEl.textContent = '0';
+            commentsList.innerHTML = '';
+            return;
+          }
+          const cur = queue[0];
+          mainVideoEl.src = cur.src;
+          mainVideoEl.poster = ''; // set poster if available
+          titleEl.textContent = cur.title;
+          likeCountEl.textContent = cur.likes;
+          dislikeCountEl.textContent = cur.dislikes;
+          commentCountEl.textContent = cur.comments.length;
+          renderComments(cur);
+          renderQueue();
+          // reset like/dislike button states
+          likeBtn.classList.toggle('active', !!cur._liked);
+          dislikeBtn.classList.toggle('active', !!cur._disliked);
+          // optionally autoplay
+          // mainVideoEl.play();
+        }
+
+        function renderComments(video){
+          commentsList.innerHTML = '';
+          video.comments.forEach(c=>{
+            const d = document.createElement('div');
+            d.className = 'comment-item';
+            d.textContent = c;
+            commentsList.appendChild(d);
+          });
+        }
+
+        // interactions
+        likeBtn.addEventListener('click', ()=>{
+          const cur = queue[0];
+          if(!cur) return;
+          if(cur._liked){
+            cur._liked = false; cur.likes = Math.max(0, cur.likes-1);
+          } else {
+            cur._liked = true; cur.likes++;
+            if(cur._disliked){ cur._disliked = false; cur.dislikes = Math.max(0, cur.dislikes-1); }
+          }
+          likeCountEl.textContent = cur.likes;
+          dislikeCountEl.textContent = cur.dislikes;
+          likeBtn.classList.toggle('active', !!cur._liked);
+          dislikeBtn.classList.toggle('active', !!cur._disliked);
+          renderQueue();
+          // TODO: send like status to server
+        });
+
+        dislikeBtn.addEventListener('click', ()=>{
+          const cur = queue[0];
+          if(!cur) return;
+          if(cur._disliked){
+            cur._disliked = false; cur.dislikes = Math.max(0, cur.dislikes-1);
+          } else {
+            cur._disliked = true; cur.dislikes++;
+            if(cur._liked){ cur._liked = false; cur.likes = Math.max(0, cur.likes-1); }
+          }
+          likeCountEl.textContent = cur.likes;
+          dislikeCountEl.textContent = cur.dislikes;
+          likeBtn.classList.toggle('active', !!cur._liked);
+          dislikeBtn.classList.toggle('active', !!cur._disliked);
+          renderQueue();
+          // TODO: send dislike status to server
+        });
+
+        commentToggle.addEventListener('click', ()=> {
+          commentsPanel.classList.toggle('hidden');
+        });
+
+        commentForm.addEventListener('submit', (e)=>{
+          e.preventDefault();
+          const cur = queue[0];
+          if(!cur) return;
+          const text = commentInput.value.trim();
+          if(!text) return;
+          cur.comments.push(text);
+          commentInput.value = '';
+          commentCountEl.textContent = cur.comments.length;
+          renderComments(cur);
+          renderQueue();
+          // TODO: send comment to server
+        });
+
+        shareBtn.addEventListener('click', ()=>{
+          const cur = queue[0];
+          if(!cur) return;
+          const link = location.origin + location.pathname + '?v=' + encodeURIComponent(cur.id);
+          navigator.clipboard?.writeText(link).then(()=> {
+            alert('Link copied to clipboard');
+          }, ()=> {
+            prompt('Copy this link', link);
+          });
+        });
+
+        nextBtn.addEventListener('click', nextVideo);
+        mainVideoEl.addEventListener('ended', nextVideo);
+
+        function nextVideo(){
+          if(queue.length <= 1){
+            // remove current and show empty
+            queue.shift();
+          } else {
+            queue.shift(); // drop current -> next becomes index 0
+          }
+          loadCurrent();
+        }
+
+        function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+
+        // init
+        loadCurrent();
+
+      })();
+    </script>
+
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+
+    <div class="navbar">
+        <button class=" icons-navbar" onclick="home()"><ion-icon name="home-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="WatchVideo()"><ion-icon name="tv-sharp"></ion-icon></button>
+        <button class=" icons-navbar" onclick="chat()"><ion-icon name="chatbubble-ellipses-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="nofication()"><ion-icon name="mail-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="settings()"><ion-icon name="settings-outline"></ion-icon></button>
+    </div>
+    <style>
+
+        body {
+        /* Navbar pastda joylashgandan keyin kontent uni yopib qo'ymasligi uchun pastki padding */
+        padding-bottom: 120px; /* kerak bo'lsa qiymatni o'zgartiring */
+        box-sizing: border-box;
+        margin: 0;
+
+    }
+    .navbar{
+        position: fixed;
+        bottom: 20px;               /* ekranning pastidan masofa */
+        left: 50%;
+        transform: translateX(-50%);/* markazlashtirish */
+        display: flex;
+        background-color: rgb(200, 200, 255);
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        max-width: calc(100% - 40px); /* kichik ekranlar uchun moslashuv */
+        justify-content: space-around;
+        z-index: 9999;             /* har doim yuqorida ko'rinsin */
+        touch-action: manipulation;
+    }
+    /* kichik ekranlar uchun tweak */
+    @media (max-width: 420px) {
+        .navbar{
+            width: auto;
+            padding: 8px 12px;
+            border-radius: 8px;
+            bottom: 12px;
+        }
+        img { width: 60px; height: 60px; }
+    }
+
+        h2{
+            color: blue;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+         img{
+            width: 80px;
+            height: 80px;
+            vertical-align: middle;
+        }
+        
+        .icons-navbar{
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+    </style>
+
+     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

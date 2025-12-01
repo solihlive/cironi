@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cironi</title>
+    <link rel="stylesheet" href="script.js">
+</head>
+<body>
+
+    <h2>Cironi.NET <img src="logo.png" alt="logo"></h2>
+
+    
+    <div class="story-box">
+        <h3>Stories</h3>
+        <div class="stories">
+            <!-- Placeholder for stories from followed users -->
+            <div class="story">User 1</div>
+            <div class="story">User 2</div>
+            <div class="story">User 3</div>
+            <!-- Add more stories as needed -->
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="post-box">
+            <h3>Posts</h3>
+            <!-- Placeholder for posts -->
+            <div class="post">Post 1</div>
+            <div class="post">Post 2</div>
+            <div class="post">Post 3</div>
+            <!-- Add more posts as needed -->
+        </div>
+
+        <div class="video-box">
+            <h3>Videos</h3>
+            <!-- Placeholder for videos -->
+            <div class="video">Video 1</div>
+            <div class="video">Video 2</div>
+            <div class="video">Video 3</div>
+            <!-- Add more videos as needed -->
+        </div>
+
+        <div class="news-box">
+            <h3>News</h3>
+            <!-- Placeholder for news -->
+            <div class="news">News 1</div>
+            <div class="news">News 2</div>
+            <div class="news">News 3</div>
+            <!-- Add more news as needed -->
+        </div>
+    </div>
+
+    <div class="navbar">
+        <button class=" icons-navbar" onclick="home()"><ion-icon name="home-sharp"></ion-icon></button>
+        <button class=" icons-navbar" onclick="WatchVideo()"><ion-icon name="tv-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="chat()"><ion-icon name="chatbubble-ellipses-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="nofication()"><ion-icon name="mail-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="settings()"><ion-icon name="settings-outline"></ion-icon></button>
+    </div>
+    <style>
+
+        body {
+        /* Navbar pastda joylashgandan keyin kontent uni yopib qo'ymasligi uchun pastki padding */
+        padding-bottom: 120px; /* kerak bo'lsa qiymatni o'zgartiring */
+        box-sizing: border-box;
+        margin: 0;
+    }
+
+    .navbar{
+        position: fixed;
+        bottom: 20px;               /* ekranning pastidan masofa */
+        left: 50%;
+        transform: translateX(-50%);/* markazlashtirish */
+        display: flex;
+        background-color: rgb(200, 200, 255);
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        max-width: calc(100% - 40px); /* kichik ekranlar uchun moslashuv */
+        justify-content: space-around;
+        z-index: 9999;             /* har doim yuqorida ko'rinsin */
+        touch-action: manipulation;
+    }
+
+    /* kichik ekranlar uchun tweak */
+    @media (max-width: 420px) {
+        .navbar{
+            width: auto;
+            padding: 8px 12px;
+            border-radius: 8px;
+            bottom: 12px;
+        }
+        img { width: 60px; height: 60px; }
+    }
+
+        h2{
+            color: blue;
+            font-family: Arial, Helvetica, sans-serif;
+            
+        }
+        img{
+            width: 80px;
+            height: 80px;
+            vertical-align: middle;
+        }
+        
+        .icons-navbar{
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        
+        .story-box {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: 20px 10px;
+        }
+
+        .story {
+            width: 60px;
+            height: 60px;
+            margin-right: 10px;
+            border-radius: 50%;
+            background-color: lightgray;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .post-box {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: 10px;
+            padding: 15px;
+        }
+        
+        .post-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .post-content {
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 420px) {
+            .navbar {
+                width: auto;
+                padding: 8px 12px;
+                border-radius: 8px;
+                bottom: 12px;
+            }
+            img {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+    </style>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+</body>
+</html>

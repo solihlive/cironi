@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chats</title>
+    <link rel="stylesheet" href="script.js">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Cironi.NET <img src="logo.png" alt="logo"></h2>
+
+    <div class="chats">
+        <label for="chat">
+            No chats available.
+        </label>
+    </div>
+
+    <div class="navbar">
+        <button class=" icons-navbar" onclick="home()"><ion-icon name="home-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="WatchVideo()"><ion-icon name="tv-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="chat()"><ion-icon name="chatbubble-ellipses-sharp"></ion-icon></button>
+        <button class=" icons-navbar" onclick="nofication()"><ion-icon name="mail-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="settings()"><ion-icon name="settings-outline"></ion-icon></button>
+    </div>
+    <style>
+
+        body {
+        /* Navbar pastda joylashgandan keyin kontent uni yopib qo'ymasligi uchun pastki padding */
+        padding-bottom: 120px; /* kerak bo'lsa qiymatni o'zgartiring */
+        box-sizing: border-box;
+        margin: 0;
+
+    }
+    .navbar{
+        position: fixed;
+        bottom: 20px;               /* ekranning pastidan masofa */
+        left: 50%;
+        transform: translateX(-50%);/* markazlashtirish */
+        display: flex;
+        background-color: rgb(200, 200, 255);
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        max-width: calc(100% - 40px); /* kichik ekranlar uchun moslashuv */
+        justify-content: space-around;
+        z-index: 9999;             /* har doim yuqorida ko'rinsin */
+        touch-action: manipulation;
+    }
+    /* kichik ekranlar uchun tweak */
+    @media (max-width: 420px) {
+        .navbar{
+            width: auto;
+            padding: 8px 12px;
+            border-radius: 8px;
+            bottom: 12px;
+        }
+        img { width: 60px; height: 60px; }
+    }
+
+        h2{
+            color: blue;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+         img{
+            width: 80px;
+            height: 80px;
+            vertical-align: middle;
+        }
+        
+        .icons-navbar{
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .chats{
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            font-size: 18px;
+            border: 2px solid #ccc;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+
+        }
+    </style>
+
+     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

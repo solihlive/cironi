@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nofication</title>
+    <link rel="stylesheet" href="script.js">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Cironi.NET <img src="logo.png" alt="logo"></h2>
+
+    <!-- Qo'shing: kelgan xabarlar uchun chiroyli box -->
+    <div class="notifications">
+        <h3>Notifications</h3>
+
+        <!-- Har bir .notification element server yoki JS bilan dinamik yaratilsin -->
+        <div class="notification unread">
+            <div class="n-left"><img src="avatar1.png" alt="avatar"></div>
+            <div class="n-body">
+                <div class="n-title">Ali yangi habar yubordi</div>
+                <div class="n-text">Salom! Bugun uchrashuv bor, soat 16:00da...</div>
+                <div class="n-meta">2 soat oldin</div>
+            </div>
+        </div>
+
+        <div class="notification">
+            <div class="n-left"><img src="avatar2.png" alt="avatar"></div>
+            <div class="n-body">
+                <div class="n-title">Sizga yangi izoh</div>
+                <div class="n-text">Sizning postingizga yangi izoh qoldirildi.</div>
+                <div class="n-meta">1 kun oldin</div>
+            </div>
+        </div>
+
+        <!-- ...yana notification itemlar... -->
+    </div>
+    
+
+
+    <div class="navbar">
+        <button class=" icons-navbar" onclick="home()"><ion-icon name="home-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="WatchVideo()"><ion-icon name="tv-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="chat()"><ion-icon name="chatbubble-ellipses-outline"></ion-icon></button>
+        <button class=" icons-navbar" onclick="nofication()"><ion-icon name="mail-sharp"></ion-icon></button>
+        <button class=" icons-navbar" onclick="settings()"><ion-icon name="settings-outline"></ion-icon></button>
+    </div>
+    <style>
+
+        body {
+        /* Navbar pastda joylashgandan keyin kontent uni yopib qo'ymasligi uchun pastki padding */
+        padding-bottom: 120px; /* kerak bo'lsa qiymatni o'zgartiring */
+        box-sizing: border-box;
+        margin: 0;
+
+    }
+    .navbar{
+        position: fixed;
+        bottom: 20px;               /* ekranning pastidan masofa */
+        left: 50%;
+        transform: translateX(-50%);/* markazlashtirish */
+        display: flex;
+        background-color: rgb(200, 200, 255);
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: 400px;
+        max-width: calc(100% - 40px); /* kichik ekranlar uchun moslashuv */
+        justify-content: space-around;
+        z-index: 9999;             /* har doim yuqorida ko'rinsin */
+        touch-action: manipulation;
+    }
+    /* kichik ekranlar uchun tweak */
+    @media (max-width: 420px) {
+        .navbar{
+            width: auto;
+            padding: 8px 12px;
+            border-radius: 8px;
+            bottom: 12px;
+        }
+        img { width: 60px; height: 60px; }
+    }
+
+        h2{
+            color: blue;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+         img{
+            width: 80px;
+            height: 80px;
+            vertical-align: middle;
+        }
+        
+        .icons-navbar{
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+    /* ...existing code... */
+
+    /* Qo'shing: notification list style */
+    .notifications{
+        max-width: 900px;
+        margin: 12px auto;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+    .notifications h3{
+        margin: 6px 8px 12px;
+        font-size: 18px;
+        color: #0a3d62;
+        font-weight: 600;
+    }
+
+    .notification{
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: 0 6px 18px rgba(12,20,40,0.06);
+        margin-bottom: 10px;
+        transition: transform .12s ease, box-shadow .12s ease;
+        overflow: hidden;
+    }
+    .notification:hover{
+        transform: translateY(-4px);
+        box-shadow: 0 10px 26px rgba(12,20,40,0.10);
+    }
+    .notification.unread{
+        background: linear-gradient(90deg, #eef6ff 0%, #ffffff 100%);
+        border-left: 4px solid #2b8cff;
+    }
+
+    .n-left img{
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        flex: 0 0 52px;
+    }
+
+    .n-body{
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .n-title{
+        font-weight: 700;
+        color: #123456;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .n-text{
+        color: #4b5563;
+        font-size: 14px;
+        line-height: 1.3;
+        margin-bottom: 8px;
+        max-height: 3.9em; /* limit multi-line height */
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .n-meta{
+        font-size: 12px;
+        color: #8b949e;
+    }
+
+    /* Agar xabarlar ko'p bo'lsa ko'rinish uchun balandlik va skroll */
+    @media (min-width: 420px){
+        .notifications{
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+    }
+
+    /* mobil uchun siqilgan tartib */
+    @media (max-width: 420px){
+        .notification{ padding: 10px; gap:8px; }
+        .n-left img{ width:44px; height:44px; flex:0 0 44px; }
+        .notifications{ margin:10px; max-height: 50vh; }
+    }
+
+
+    </style>
+
+     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>
